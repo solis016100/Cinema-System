@@ -1,0 +1,404 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package finallll;
+
+import java.io.*;
+import javax.swing.*;
+import javax.swing.table.*;
+import com.toedter.calendar.JDateChooser;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+/**
+ *
+ * @author User
+ */
+
+class SchedulingConflictException extends Exception {
+    public SchedulingConflictException(String message) {
+        super(message);
+    }
+    
+    public static void validate(String hall, String date, int newTime, String excludeShowtimeID) throws SchedulingConflictException {
+        List<Showtime> existingShowtimes = Showtime.loadShowtimes();
+        int newTotalMinutes = (newTime / 100) * 60 + (newTime % 100);
+
+        for (Showtime s : existingShowtimes) {
+            if (excludeShowtimeID != null && s.getShowtimeID().equals(excludeShowtimeID)) {
+                continue;
+            }
+
+            if (s.getHall().equals(hall) && s.getDate().equals(date)) {
+                int existingTime = s.getTime();
+                int existingTotalMinutes = (existingTime / 100) * 60 + (existingTime % 100);
+
+                if (Math.abs(newTotalMinutes - existingTotalMinutes) < 180) {
+                    throw new SchedulingConflictException("Conflict: " + hall + " is already booked within 3 hours of this time.");
+                }
+            }
+        }
+        // If it finishes the loop without throwing, the hall is automatically valid.
+    }
+}
+
+public class CreateShowtime extends javax.swing.JFrame {
+    private Manager manager;
+    private DefaultTableModel model = new DefaultTableModel();
+    private DefaultTableModel model2 = new DefaultTableModel();
+    private String columnName[] = {"Showtime ID", "MovieID", "Date", "Time", "Hall", "Price", "Student Discount (%)", "OKU Discount (RM)"};
+    private String columnName2[] = {"Title", "Director", "Genre", "MovieID"};
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CreateShowtime.class.getName());
+
+    /**
+     * Creates new form CreateShowtime
+     */
+    public CreateShowtime(Manager manager) {
+        this.manager = manager;
+        model.setColumnIdentifiers(columnName);
+        model2.setColumnIdentifiers(columnName2);
+        initComponents();
+        SpinnerDateModel timeModel = new SpinnerDateModel();
+        TimeS.setModel(timeModel);
+        JSpinner.DateEditor editor = new JSpinner.DateEditor(TimeS, "HH:mm");
+        TimeS.setEditor(editor);
+        DateChooser.setMinSelectableDate(new java.util.Date());
+        loadShowtimeTable();
+        loadMovieTable();
+        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
+        TableRowSorter<DefaultTableModel> sorter2 = new TableRowSorter<>(model2);
+        jTable2.setRowSorter(sorter);
+        jTable3.setRowSorter(sorter2);
+        KeywordTxt.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        private void updateFilter() {
+            String keyword = KeywordTxt.getText().trim();
+            if (keyword.length() == 0) {
+                sorter2.setRowFilter(null);
+            } else {
+                sorter2.setRowFilter(RowFilter.regexFilter("(?i)" + keyword));
+            }
+        }
+        @Override
+        public void insertUpdate(javax.swing.event.DocumentEvent e) { updateFilter(); }
+        @Override
+        public void removeUpdate(javax.swing.event.DocumentEvent e) { updateFilter(); }
+        @Override
+        public void changedUpdate(javax.swing.event.DocumentEvent e) { updateFilter(); }
+        });
+        this.setTitle("Create Showtime");
+        ShowtimeIDTxt.setEnabled(false);
+        ShowtimeIDTxt.setText(Showtime.generateShowtimeID());
+        MovieIDTxt.setEnabled(false);
+        HallCb.setSelectedIndex(-1);
+    }
+    
+    private void loadShowtimeTable(){
+        model.setRowCount(0);
+        try{
+            BufferedReader br = new BufferedReader(new FileReader("showtime.txt"));
+            String line = null;
+            while((line = br.readLine()) != null){
+                String value[] = line.split(",");
+                model.addRow(value);
+            }
+        }catch (Exception e){
+            
+        }
+    }
+    
+    private void loadMovieTable(){
+        model2.setRowCount(0);
+        try{
+            BufferedReader br = new BufferedReader(new FileReader("movie.txt"));
+            String line = null;
+            while((line = br.readLine()) != null){
+                String value[] = line.split(",");
+                model2.addRow(value);
+            }
+        }catch (Exception e){
+            
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jTable2 = new javax.swing.JTable();
+        CreateBtn = new javax.swing.JButton();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        ShowtimeIDTxt = new javax.swing.JTextField();
+        MovieIDTxt = new javax.swing.JTextField();
+        ManagerMenuBtn1 = new javax.swing.JButton();
+        jLabel7 = new javax.swing.JLabel();
+        PriceTxt = new javax.swing.JTextField();
+        jLabel8 = new javax.swing.JLabel();
+        HallCb = new javax.swing.JComboBox<>();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        jTable3 = new javax.swing.JTable();
+        KeywordTxt = new javax.swing.JTextField();
+        jLabel1 = new javax.swing.JLabel();
+        DateChooser = new com.toedter.calendar.JDateChooser();
+        TimeS = new javax.swing.JSpinner();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
+        OkuDiscTxt = new javax.swing.JTextField();
+        StudentDiscTxt = new javax.swing.JTextField();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jTable2.setModel(model);
+        jScrollPane2.setViewportView(jTable2);
+
+        CreateBtn.setText("Create");
+        CreateBtn.addActionListener(this::CreateBtnActionPerformed);
+
+        jLabel2.setText("Showtime ID:");
+
+        jLabel3.setText("Movie ID:");
+
+        jLabel4.setText("Date:");
+
+        jLabel6.setText("Hall:");
+
+        ManagerMenuBtn1.setText("< Manager Menu");
+        ManagerMenuBtn1.addActionListener(this::ManagerMenuBtn1ActionPerformed);
+
+        jLabel7.setText("Price:");
+
+        jLabel8.setText("Time:");
+
+        HallCb.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "H1", "H2", "H3", "H4", "H5"}));
+
+        jTable3.setModel(model2);
+        jTable3.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jTable3MouseClicked(evt);
+            }
+        });
+        jScrollPane3.setViewportView(jTable3);
+
+        jLabel1.setText("Search Movie:");
+
+        DateChooser.setForeground(new java.awt.Color(216, 222, 233));
+
+        jLabel9.setText("Student Discount (%):");
+
+        jLabel10.setText("OKU Discount (RM):");
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(70, 70, 70)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(ManagerMenuBtn1)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel6)
+                                    .addComponent(jLabel7)
+                                    .addComponent(jLabel8)
+                                    .addComponent(jLabel2)
+                                    .addComponent(jLabel1)
+                                    .addComponent(jLabel3)
+                                    .addComponent(jLabel4)
+                                    .addComponent(jLabel9)
+                                    .addComponent(jLabel10))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                                    .addComponent(OkuDiscTxt, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(StudentDiscTxt)
+                                    .addComponent(PriceTxt)
+                                    .addComponent(HallCb, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(TimeS)
+                                    .addComponent(DateChooser, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
+                                    .addComponent(MovieIDTxt)
+                                    .addComponent(KeywordTxt)
+                                    .addComponent(ShowtimeIDTxt, javax.swing.GroupLayout.Alignment.TRAILING))))
+                        .addGap(70, 70, 70))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(147, 147, 147)
+                        .addComponent(CreateBtn)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 638, Short.MAX_VALUE)
+                    .addComponent(jScrollPane2))
+                .addGap(28, 28, 28))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(ManagerMenuBtn1)
+                        .addGap(31, 31, 31)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel2)
+                            .addComponent(ShowtimeIDTxt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(KeywordTxt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel1))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(MovieIDTxt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel3))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel4)
+                            .addComponent(DateChooser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(21, 21, 21)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(TimeS, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                    .addComponent(HallCb, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel6))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                    .addComponent(PriceTxt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel7)))
+                            .addComponent(jLabel8))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel9)
+                            .addComponent(StudentDiscTxt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(OkuDiscTxt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel10))
+                        .addGap(18, 18, 18)
+                        .addComponent(CreateBtn)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(30, 30, 30)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)))
+                .addGap(29, 29, 29))
+        );
+
+        pack();
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void CreateBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CreateBtnActionPerformed
+        try{
+            Date date = DateChooser.getDate();
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            String formattedDate = sdf.format(date);
+            Date time = (Date) TimeS.getValue();
+            SimpleDateFormat tf = new SimpleDateFormat("HHmm");
+            String showTime = tf.format(time);
+            SchedulingConflictException.validate((String) HallCb.getSelectedItem(), formattedDate, Integer.parseInt(showTime), null);
+            Showtime showtime = new Showtime(ShowtimeIDTxt.getText(),
+                                             MovieIDTxt.getText(),
+                                             formattedDate,
+                                             Integer.parseInt(showTime),
+                                             (String) HallCb.getSelectedItem(),
+                                             Double.parseDouble(PriceTxt.getText()),
+                                             Double.parseDouble(StudentDiscTxt.getText()),
+                                             Double.parseDouble(OkuDiscTxt.getText()));
+            manager.createShowtime(showtime);
+            JOptionPane.showMessageDialog(this, "Showtime created successfully.");
+            loadMovieTable();
+            loadShowtimeTable();
+            ShowtimeIDTxt.setText(Showtime.generateShowtimeID());
+            KeywordTxt.setText("");
+            MovieIDTxt.setText("");
+            DateChooser.setDate(null);
+            TimeS.setValue(new java.util.Date());
+            HallCb.setSelectedIndex(-1);
+            PriceTxt.setText("");
+            StudentDiscTxt.setText("");
+            OkuDiscTxt.setText("");
+        } catch (SchedulingConflictException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Hall Conflict", JOptionPane.ERROR_MESSAGE);
+        } catch (NumberFormatException e){
+            JOptionPane.showMessageDialog(this, "Please enter a number", "Invalid data", JOptionPane.ERROR_MESSAGE);
+        } catch (IOException e) {
+            
+        }
+    }//GEN-LAST:event_CreateBtnActionPerformed
+
+    private void ManagerMenuBtn1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ManagerMenuBtn1ActionPerformed
+        // TODO add your handling code here:
+        ManagerMain managerMain = new ManagerMain(manager);
+        managerMain.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_ManagerMenuBtn1ActionPerformed
+
+    private void jTable3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable3MouseClicked
+        // TODO add your handling code here:
+        int row = jTable3.getSelectedRow();
+        if (row != -1) {
+            row = jTable3.convertRowIndexToModel(row);
+            MovieIDTxt.setText((String) model2.getValueAt(row, 3));
+        }
+    }//GEN-LAST:event_jTable3MouseClicked
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton CreateBtn;
+    private com.toedter.calendar.JDateChooser DateChooser;
+    private javax.swing.JComboBox<String> HallCb;
+    private javax.swing.JTextField KeywordTxt;
+    private javax.swing.JButton ManagerMenuBtn1;
+    private javax.swing.JTextField MovieIDTxt;
+    private javax.swing.JTextField OkuDiscTxt;
+    private javax.swing.JTextField PriceTxt;
+    private javax.swing.JTextField ShowtimeIDTxt;
+    private javax.swing.JTextField StudentDiscTxt;
+    private javax.swing.JSpinner TimeS;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JTable jTable2;
+    private javax.swing.JTable jTable3;
+    // End of variables declaration//GEN-END:variables
+}

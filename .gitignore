@@ -1,0 +1,11 @@
+/build/
+/dist/
+/nbproject/private/
+/*.jar
+/user.txt
+/booking.txt
+/information.txt
+/seating.txt
+/Cinema_Revenue_Report.pdf
+/temp_chart.png
+/.env
